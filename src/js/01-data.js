@@ -1,0 +1,61 @@
+/* AestheticIQ — Domain data: 10 principles + 40 brands
+ * Part of the AestheticIQ front-end. Loaded in order by index.html / the build.
+ * See docs/ARCHITECTURE.md for how the modules fit together.
+ */
+const P = [
+  {k:"Word limit",        unit:" words", tgt:"≤ 20",      target:20, poor:41, good:18, invert:true,  eng:"PPOCR",   how:"Counts detected words; flags text-heavy slides.", pr:"P1"},
+  {k:"Image:text ratio",  unit:"% img",  tgt:"70 : 30",   target:70, poor:34, good:72, invert:false, eng:"PPOCR+YOLOv3", how:"Compares image/object area (YOLO) with text area (PPOCR).", pr:"P2"},
+  {k:"Object count",      unit:"",       tgt:"≤ 6",       target:6,  poor:11, good:5,  invert:true,  eng:"YOLOv3",  how:"Counts distinct objects after NMS de-duplication.", pr:"P3"},
+  {k:"Object-free space", unit:"%",      tgt:"≥ 30",      target:30, poor:13, good:38, invert:false, eng:"DexiNed", how:"Share of slide outside detected edges = whitespace.", pr:"P4"},
+  {k:"Text contrast",     unit:":1",     tgt:"≥ 4.5",     target:4.5,poor:2.2,good:7.1,invert:false, eng:"PPOCR+OpenCV", how:"Foreground vs background ratio on text regions.", pr:"P5"},
+  {k:"Layout (centred)",  unit:"%",      tgt:"3×3 grid",  target:70, poor:40, good:82, invert:false, eng:"DexiNed", how:"Tests whether content sits in central grid cells.", pr:"P6"},
+  {k:"Colour balance",    unit:" colours",tgt:"≤ 3",      target:3,  poor:7,  good:3,  invert:true,  eng:"OpenCV",  how:"Counts dominant colours in the palette.", pr:"P7"},
+  {k:"Background light",   unit:"%",      tgt:"≥ 70 light",target:70, poor:38, good:88, invert:false, eng:"OpenCV",  how:"Mean background-pixel intensity.", pr:"P8"},
+  {k:"Font size",         unit:"pt",     tgt:"≥ 16",      target:16, poor:11, good:18, invert:false, eng:"OpenCV",  how:"Estimated body-text height in points.", pr:"P9"},
+  {k:"Resolution",        unit:" ppi",   tgt:"≥ 300",     target:300,poor:132,good:320,invert:false, eng:"OpenCV",  how:"Pixel density read from the image.", pr:"P10"},
+];
+
+// 40 fictional Indian medicine brands across therapy areas (invented names, not real trademarks)
+const SAMPLE_BRANDS = [
+  {br:"Febrilex",   mol:"Paracetamol 650mg",      th:"Fever",       q:0.86, hue:"#e8541a"},
+  {br:"Pyrogard",   mol:"Paracetamol + Caffeine", th:"Fever",       q:0.42, hue:"#d98a1a"},
+  {br:"Themocool",  mol:"Ibuprofen 400mg",        th:"Fever",       q:0.70, hue:"#cc4444"},
+  {br:"Afebrin",    mol:"Nimesulide 100mg",       th:"Fever",       q:0.33, hue:"#e8751a"},
+  {br:"Glycomet-X", mol:"Metformin 500mg SR",     th:"Diabetes",    q:0.88, hue:"#1d7a8c"},
+  {br:"Sugarin",    mol:"Glimepiride 2mg",        th:"Diabetes",    q:0.55, hue:"#2e7d46"},
+  {br:"Dapaglide",  mol:"Dapagliflozin 10mg",     th:"Diabetes",    q:0.74, hue:"#1d7a8c"},
+  {br:"Vildacare",  mol:"Vildagliptin 50mg",      th:"Diabetes",    q:0.38, hue:"#22cc77"},
+  {br:"Cardizen",   mol:"Telmisartan 40mg",       th:"Cardio",      q:0.82, hue:"#c8452f"},
+  {br:"Lipicor",    mol:"Atorvastatin 20mg",      th:"Cardio",      q:0.60, hue:"#b5432f"},
+  {br:"Amlosafe",   mol:"Amlodipine 5mg",         th:"Cardio",      q:0.47, hue:"#c8452f"},
+  {br:"Clopiguard", mol:"Clopidogrel 75mg",       th:"Cardio",      q:0.29, hue:"#aa3333"},
+  {br:"Pulmorex",   mol:"Montelukast+Levocet",    th:"Respiratory", q:0.35, hue:"#2c6fb0"},
+  {br:"Bronkair",   mol:"Salbutamol 100mcg",      th:"Respiratory", q:0.78, hue:"#1d7a8c"},
+  {br:"Mucolyte",   mol:"Ambroxol 30mg",          th:"Respiratory", q:0.52, hue:"#22bb88"},
+  {br:"Respiza",    mol:"Budesonide 200mcg",      th:"Respiratory", q:0.44, hue:"#2c6fb0"},
+  {br:"Serenica",   mol:"Escitalopram 10mg",      th:"Mental",      q:0.80, hue:"#6a4fb0"},
+  {br:"Calmora",    mol:"Sertraline 50mg",        th:"Mental",      q:0.58, hue:"#7a5cc0"},
+  {br:"Neurosleep", mol:"Melatonin 3mg",          th:"Mental",      q:0.66, hue:"#5a4fb0"},
+  {br:"Mindease",   mol:"Clonazepam 0.5mg",       th:"Mental",      q:0.31, hue:"#6a4fb0"},
+  {br:"Gastroflo",  mol:"Pantoprazole 40mg",      th:"Gastro",      q:0.72, hue:"#2e7d46"},
+  {br:"Digezyme",   mol:"Pancreatin + Enzymes",   th:"Gastro",      q:0.49, hue:"#33aa99"},
+  {br:"Rabecent",   mol:"Rabeprazole 20mg",       th:"Gastro",      q:0.63, hue:"#2e7d46"},
+  {br:"Osteon",     mol:"Calcium + Vit D3",       th:"Ortho",       q:0.75, hue:"#b5852f"},
+  {br:"Flexicam",   mol:"Aceclofenac 100mg",      th:"Ortho",       q:0.40, hue:"#cc8888"},
+  {br:"Rheumacin",  mol:"Diclofenac 50mg",        th:"Ortho",       q:0.54, hue:"#b5432f"},
+  {br:"Neurova",    mol:"Pregabalin 75mg",        th:"Neuro",       q:0.36, hue:"#4f7bb0"},
+  {br:"Migranil",   mol:"Sumatriptan 50mg",       th:"Neuro",       q:0.68, hue:"#5a6fb0"},
+  {br:"Epilcare",   mol:"Levetiracetam 500mg",    th:"Neuro",       q:0.57, hue:"#4f7bb0"},
+  {br:"Dermaclear", mol:"Clindamycin gel 1%",     th:"Derma",       q:0.34, hue:"#c86a9a"},
+  {br:"Fungicure",  mol:"Terbinafine 250mg",      th:"Derma",       q:0.61, hue:"#b05c8a"},
+  {br:"Moisturin",  mol:"Urea 10% cream",         th:"Derma",       q:0.71, hue:"#c86a9a"},
+  {br:"Amoxirich",  mol:"Amoxicillin 500mg",      th:"Antibiotic",  q:0.69, hue:"#2e7d46"},
+  {br:"Azilide",    mol:"Azithromycin 500mg",     th:"Antibiotic",  q:0.53, hue:"#1d7a8c"},
+  {br:"Cefixa",     mol:"Cefixime 200mg",         th:"Antibiotic",  q:0.45, hue:"#2e7d46"},
+  {br:"Vitafuel",   mol:"Multivitamin + Zinc",    th:"Vitamin",     q:0.84, hue:"#e8954a"},
+  {br:"Ironboost",  mol:"Ferrous + Folic acid",   th:"Vitamin",     q:0.62, hue:"#cc4444"},
+  {br:"D-Strong",   mol:"Vitamin D3 60000 IU",    th:"Vitamin",     q:0.77, hue:"#e8954a"},
+  {br:"Allercet",   mol:"Cetirizine 10mg",        th:"Allergy",     q:0.66, hue:"#2c8fb0"},
+  {br:"Fexogard",   mol:"Fexofenadine 120mg",     th:"Allergy",     q:0.59, hue:"#2c8fb0"},
+];
+let sampleIdx=0;

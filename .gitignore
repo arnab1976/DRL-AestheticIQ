@@ -1,0 +1,18 @@
+# Build output
+dist/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp

@@ -1,0 +1,10 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+# --- Computer-vision stack (wire real engines in cv_pipeline.py) ---
+opencv-python-headless>=4.9
+numpy>=1.26
+# paddleocr>=2.7         # PPOCR text detection (uncomment when integrating)
+# paddlepaddle>=2.6
+# ultralytics>=8.1       # YOLOv3/v8 object detection
+# torch>=2.2             # DexiNed edge detection

@@ -1,0 +1,16 @@
+{
+  "name": "aestheticiq",
+  "version": "1.0.0",
+  "description": "AestheticIQ — Self-Healing Visual Aesthetic Framework. Computer-vision portal that audits medical brand slides against 10 aesthetic principles and self-heals them to raise doctor dwell-time.",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev-server.js",
+    "build": "node scripts/build.js",
+    "test": "node scripts/smoke-test.js",
+    "start": "npm run build && node scripts/dev-server.js"
+  },
+  "keywords": ["computer-vision", "pharma", "aesthetic", "pptx", "demo", "DRL", "AestheticIQ"],
+  "author": "Feuji AI Practice",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=16" }
+}
