@@ -8,24 +8,13 @@
 </head>
 <body data-theme="navy">
 
-<div class="appbar">
+<div class="appbar" id="appbar">
   <div class="appbar-in">
     <div class="logo">
       <div class="mark">◈</div>
       <div>AestheticIQ<small>Self-Healing Visual Framework</small></div>
     </div>
-    <div class="nav">
-      <button class="tab on" data-v="home"><span class="n">⌂</span>Home</button>
-      <button class="tab" data-v="load"><span class="n">1</span>Load Slides</button>
-      <button class="tab" data-v="engine"><span class="n">2</span>10-Step Engine</button>
-      <button class="tab" data-v="cv"><span class="n">3</span>CV Algorithms</button>
-      <button class="tab" data-v="report"><span class="n">4</span>Report</button>
-    </div>
-    <div class="themepick" title="Switch theme">
-      <div class="swatch sw1 sel" data-theme="navy" title="Clinical Navy"></div>
-      <div class="swatch sw2" data-theme="emerald" title="Emerald Pharma"></div>
-      <div class="swatch sw3" data-theme="slate" title="Midnight Slate"></div>
-    </div>
+    <button type="button" class="btn ghost sm app-exit" id="exitJourneyBtn" onclick="go('home')" hidden>← Exit journey</button>
   </div>
 </div>
 
@@ -33,59 +22,192 @@
 
 <!-- ======================= HOME ======================= -->
 <section class="view on" id="home">
-  <div class="hero">
+  <div class="hero home-hero">
     <div class="ey">Dr. Reddy's Laboratories · India · Computer Vision · POC</div>
     <h1>AestheticIQ — the self-healing visual aesthetic framework</h1>
-    <p>Upload medical brand slides, watch the portal audit each one against 10 prioritised aesthetic principles step by step, auto-heal every weakness, and re-ingest the corrected slide — all tied to one goal: more doctor viewing time.</p>
+    <p>Upload medical brand slides, audit them against 10 aesthetic principles, apply recommended actions, and raise predicted doctor dwell-time.</p>
     <div class="cta">
-      <button class="btn lg" onclick="go('load')">▶ Start the journey</button>
-      <button class="btn ghost lg" onclick="go('cv')">See the CV engines</button>
+      <button class="btn lg" onclick="startJourney()">▶ Start Journey</button>
+    </div>
+    <div class="home-themes">
+      <div class="home-themes-lbl">Theme</div>
+      <div class="themepick home" title="Switch theme">
+        <div class="swatch sw1 sel" data-theme="navy" title="Clinical Navy"></div>
+        <div class="swatch sw2" data-theme="emerald" title="Emerald Pharma"></div>
+        <div class="swatch sw3" data-theme="slate" title="Midnight Slate"></div>
+      </div>
     </div>
   </div>
 
-  <div class="stat-row">
+  <div class="stat-row" id="ax-stats">
     <div class="stat"><b>40</b><span>medical brands · 1 slide each</span></div>
     <div class="stat"><b>10</b><span>prioritised aesthetic principles</span></div>
     <div class="stat"><b>3</b><span>computer-vision engines</span></div>
     <div class="stat"><b>⟳</b><span>self-healing &amp; re-ingest</span></div>
   </div>
 
-  <div class="ov-grid">
-    <div class="ov b"><h3><span class="i">🎯</span>Objective</h3><p>Increase in-clinic effectiveness for Medical Representatives by raising the aesthetic quality of each brand slide — measured by <b>time the doctor spends viewing the slide</b> (the dependent variable).</p></div>
-    <div class="ov b"><h3><span class="i">📋</span>Background</h3><p>40 medicine brands, one effectiveness slide each. A longer doctor dwell-time signals a more effective, aesthetically-aligned slide. The 10 principles are the <b>independent variables</b>; dwell-time is the <b>dependent variable</b>.</p></div>
-    <div class="ov"><h3><span class="i">🧭</span>Purpose</h3><p>Replace slow, inconsistent manual design review with an automated portal that scores every slide against the 10 principles, explains each gap, and fixes it — so content managers ship standardised, high-dwell decks.</p></div>
-    <div class="ov"><h3><span class="i">✅</span>Requirement</h3><ul><li>Load multiple brand slides at once.</li><li>Run a 10-step audit, one principle per step, in priority order.</li><li>Give a recommendation + self-healing fix at each step, then re-ingest.</li></ul></div>
-    <div class="ov g"><h3><span class="i">⟳</span>Solution — Self-Healing Loop</h3><p>Measure → recommend → heal → re-ingest. Each principle that fails is rectified to its target value and the corrected slide re-enters the pipeline for the next step.</p></div>
-    <div class="ov g"><h3><span class="i">👁️</span>Solution — Vision Stack</h3><p><b>PPOCR</b> reads text, <b>DexiNed</b> maps edges &amp; space, <b>YOLOv3</b> detects &amp; counts objects. Together they measure every principle that can't be read from PowerPoint metadata.</p></div>
-  </div>
-
-  <div class="card">
-    <h3>Solution architecture</h3>
-    <p class="desc">End-to-end flow from slide upload to a healed, re-ingested, high-dwell slide.</p>
-    <div class="arch">
-      <div class="arch-row">
-        <div class="arch-node"><div class="t">Ingest</div><div class="d">Upload brand slides (.pptx / image) · python-pptx extracts slide images</div></div>
-        <div class="arch-node"><div class="t">Extract metadata</div><div class="d">Simulated feature table (Excel) — 10 variables + dwell-time per brand</div></div>
-      </div>
-      <div class="arch-arrow">↓</div>
-      <div class="arch-row">
-        <div class="arch-node hl"><div class="t">CV feature engines</div><div class="d">PPOCR · DexiNed · YOLOv3 + OpenCV measure the 10 principles</div></div>
-      </div>
-      <div class="arch-arrow">↓</div>
-      <div class="arch-row">
-        <div class="arch-node"><div class="t">10-step audit</div><div class="d">One principle per step, priority-ordered · recommendation each step</div></div>
-        <div class="arch-node"><div class="t">Self-healing</div><div class="d">Rectify value → target, re-ingest corrected slide</div></div>
-      </div>
-      <div class="arch-arrow">↓</div>
-      <div class="arch-row">
-        <div class="arch-node"><div class="t">Regression model</div><div class="d">MLR: 10 principles (X) → dwell-time (Y) · validates uplift</div></div>
-        <div class="arch-node"><div class="t">Serve</div><div class="d">Dockerised API on Vertex AI / Cloud Run → Tableau + BigQuery</div></div>
-      </div>
+  <div class="home-story" id="ax-story">
+    <div class="home-story-head">
+      <div class="ey">What the portal does</div>
+      <h2>From clinic attention to self-healed slides</h2>
+      <p>AestheticIQ raises predicted doctor dwell-time by measuring brand slides with computer vision, auditing 10 principles, and applying recommended fixes.</p>
+    </div>
+    <div class="home-story-grid">
+      <article class="home-story-card">
+        <div class="home-story-media"><img src="assets/home-clinic-dwell.jpg" alt="Medical representative presenting a brand slide to a doctor in clinic" loading="lazy"></div>
+        <div class="home-story-body">
+          <div class="tag">Dependent variable · Y</div>
+          <h3>Doctor dwell-time in clinic</h3>
+          <p>Longer attention on the visual aid signals a more effective brand slide for the Medical Representative.</p>
+        </div>
+      </article>
+      <article class="home-story-card">
+        <div class="home-story-media"><img src="assets/home-slide-heal.jpg" alt="Before and after comparison of a cluttered slide healed into a clean layout" loading="lazy"></div>
+        <div class="home-story-body">
+          <div class="tag">Self-healing loop</div>
+          <h3>Measure → recommend → heal</h3>
+          <p>Failing principles are rectified to target values and the corrected slide is re-ingested for the next step.</p>
+        </div>
+      </article>
+      <article class="home-story-card">
+        <div class="home-story-media"><img src="assets/home-cv-stack.jpg" alt="Computer vision engines scanning a medical presentation slide" loading="lazy"></div>
+        <div class="home-story-body">
+          <div class="tag">Vision stack</div>
+          <h3>PPOCR · DexiNed · YOLOv3</h3>
+          <p>Three CV engines turn slide pixels into the feature values the 10-step aesthetic audit uses.</p>
+        </div>
+      </article>
     </div>
   </div>
 
-  <div class="stepctrl"><span></span><button class="btn brand lg" onclick="go('load')">Enter the portal →</button></div>
+  <div class="ov-grid">
+    <div class="ov b" id="ax-objective"><h3><span class="i">🎯</span>Objective</h3><p>Increase in-clinic effectiveness for Medical Representatives by raising the aesthetic quality of each brand slide — measured by <b>time the doctor spends viewing the slide</b> (the dependent variable).</p></div>
+    <div class="ov b" id="ax-background"><h3><span class="i">📋</span>Background</h3><p>40 medicine brands, one effectiveness slide each. A longer doctor dwell-time signals a more effective, aesthetically-aligned slide. The 10 principles are the <b>independent variables</b>; dwell-time is the <b>dependent variable</b>.</p></div>
+    <div class="ov" id="ax-purpose"><h3><span class="i">🧭</span>Purpose</h3><p>Replace slow, inconsistent manual design review with an automated portal that scores every slide against the 10 principles, explains each gap, and fixes it — so content managers ship standardised, high-dwell decks.</p></div>
+    <div class="ov" id="ax-requirement"><h3><span class="i">✅</span>Requirement</h3><ul><li>Load multiple brand slides at once.</li><li>Run a 10-step audit, one principle per step, in priority order.</li><li>Give a recommendation + self-healing fix at each step, then re-ingest.</li></ul></div>
+    <div class="ov g" id="ax-loop"><h3><span class="i">⟳</span>Solution — Self-Healing Loop</h3><p>Measure → recommend → heal → re-ingest. Each principle that fails is rectified to its target value and the corrected slide re-enters the pipeline for the next step.</p></div>
+    <div class="ov g" id="ax-vision"><h3><span class="i">👁️</span>Solution — Vision Stack</h3><p><b>PPOCR</b> reads text, <b>DexiNed</b> maps edges &amp; space, <b>YOLOv3</b> detects &amp; counts objects. Together they measure every principle that can't be read from PowerPoint metadata.</p></div>
+  </div>
+
+  <div class="card arch-card" id="ax-arch">
+    <div class="arch-head">
+      <div>
+        <div class="ey">Interactive pipeline</div>
+        <h3>Solution architecture</h3>
+        <p class="desc">End-to-end flow from slide upload to a healed, re-ingested, high-dwell slide. Hover or click a stage — or watch the live demo pulse through the pipeline.</p>
+      </div>
+      <div class="arch-controls">
+        <button type="button" class="btn ghost sm" id="archPlayBtn" onclick="toggleArchPlay()">⏸ Pause tour</button>
+        <button type="button" class="btn sm" id="archReplayBtn" onclick="replayArchTour()">↻ Replay</button>
+      </div>
+    </div>
+
+    <div class="arch-live" id="archLive">
+      <div class="arch-flow" id="archFlow" role="list">
+        <div class="arch-row">
+          <button type="button" class="arch-node" role="listitem" data-arch="ingest" aria-pressed="false">
+            <span class="arch-ico" aria-hidden="true">⬆</span>
+            <span class="t">Ingest</span>
+            <span class="d">Upload brand slides (.pptx / image) · python-pptx extracts slide images</span>
+          </button>
+          <button type="button" class="arch-node" role="listitem" data-arch="meta" aria-pressed="false">
+            <span class="arch-ico" aria-hidden="true">▤</span>
+            <span class="t">Extract metadata</span>
+            <span class="d">Simulated feature table (Excel) — 10 variables + dwell-time per brand</span>
+          </button>
+        </div>
+        <div class="arch-arrow" aria-hidden="true"><span class="arch-pulse"></span><span class="arch-chev">↓</span></div>
+        <div class="arch-row">
+          <button type="button" class="arch-node hl" role="listitem" data-arch="cv" aria-pressed="false">
+            <span class="arch-ico" aria-hidden="true">◎</span>
+            <span class="t">CV feature engines</span>
+            <span class="d">PPOCR · DexiNed · YOLOv3 + OpenCV measure the 10 principles</span>
+            <span class="arch-chips"><span>PPOCR</span><span>DexiNed</span><span>YOLOv3</span></span>
+          </button>
+        </div>
+        <div class="arch-arrow" aria-hidden="true"><span class="arch-pulse"></span><span class="arch-chev">↓</span></div>
+        <div class="arch-row">
+          <button type="button" class="arch-node" role="listitem" data-arch="audit" aria-pressed="false">
+            <span class="arch-ico" aria-hidden="true">10</span>
+            <span class="t">10-step audit</span>
+            <span class="d">One principle per step, priority-ordered · recommendation each step</span>
+          </button>
+          <button type="button" class="arch-node" role="listitem" data-arch="heal" aria-pressed="false">
+            <span class="arch-ico" aria-hidden="true">⟳</span>
+            <span class="t">Self-healing</span>
+            <span class="d">Rectify value → target, re-ingest corrected slide</span>
+          </button>
+        </div>
+        <div class="arch-arrow" aria-hidden="true"><span class="arch-pulse"></span><span class="arch-chev">↓</span></div>
+        <div class="arch-row">
+          <button type="button" class="arch-node" role="listitem" data-arch="mlr" aria-pressed="false">
+            <span class="arch-ico" aria-hidden="true">Σ</span>
+            <span class="t">Regression model</span>
+            <span class="d">MLR: 10 principles (X) → dwell-time (Y) · validates uplift</span>
+          </button>
+          <button type="button" class="arch-node" role="listitem" data-arch="serve" aria-pressed="false">
+            <span class="arch-ico" aria-hidden="true">☁</span>
+            <span class="t">Serve</span>
+            <span class="d">Dockerised API on Vertex AI / Cloud Run → Tableau + BigQuery</span>
+          </button>
+        </div>
+      </div>
+
+      <aside class="arch-detail" id="archDetail" aria-live="polite">
+        <div class="arch-detail-ey" id="archDetailEy">Stage focus</div>
+        <h4 id="archDetailTitle">Watch the pipeline</h4>
+        <p id="archDetailBody">The live tour highlights each stage in order. Click any node to pin it and read the panel brief for leadership walkthroughs.</p>
+        <ul class="arch-detail-list" id="archDetailList"></ul>
+        <div class="arch-viz" id="archDetailViz" aria-hidden="true"></div>
+        <div class="arch-detail-foot" id="archDetailFoot">Auto-tour running</div>
+      </aside>
+    </div>
+  </div>
 </section>
+
+<!-- ======================= IN-APP SHELL ======================= -->
+<div class="app-shell" id="appShell" hidden>
+  <aside class="appside" id="appSide">
+    <div class="side-brand">Inside AestheticIQ</div>
+
+    <div class="side-group">
+      <div class="side-h">Step journeys</div>
+      <p class="side-note">Load slides, walk each principle, then open the report.</p>
+      <button type="button" class="side-btn" data-v="load" onclick="go('load')"><span class="n">↑</span>Load Slides</button>
+      <div class="side-steps" id="sideSteps"></div>
+      <button type="button" class="side-btn" data-v="report" onclick="go('report')"><span class="n">★</span>Report</button>
+    </div>
+
+    <div class="side-group">
+      <div class="side-h">Appendix</div>
+      <button type="button" class="side-btn appendix" data-v="cv" onclick="go('cv')">
+        <span class="side-btn-stack">
+          <span class="side-btn-t">CV Algorithms</span>
+          <span class="side-btn-s">The 3 computer-vision algorithms &amp; what they measure</span>
+        </span>
+      </button>
+      <button type="button" class="side-btn appendix" data-v="principles" onclick="go('principles')">
+        <span class="side-btn-stack">
+          <span class="side-btn-t">10 Aesthetic principles</span>
+          <span class="side-btn-s">Definition, requirement &amp; measurement for each rule</span>
+        </span>
+      </button>
+      <button type="button" class="side-btn appendix" data-v="stack" onclick="go('stack')">
+        <span class="side-btn-stack">
+          <span class="side-btn-t">Powered by</span>
+          <span class="side-btn-s">Tools, tech stack &amp; libraries that build AestheticIQ</span>
+        </span>
+      </button>
+      <button type="button" class="side-btn appendix" data-v="qa" onclick="go('qa')">
+        <span class="side-btn-stack">
+          <span class="side-btn-t">Q&amp;A</span>
+          <span class="side-btn-s">Interview panel questions across the full journey</span>
+        </span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="appmain">
 
 <!-- ======================= LOAD SLIDES ======================= -->
 <section class="view" id="load">
@@ -116,7 +238,7 @@
 
   <div class="card" id="queueCard" style="display:none">
     <h3>Slide queue <span id="queueCount" style="color:var(--grey);font-weight:500;font-size:14px"></span></h3>
-    <p class="desc">Click a slide to inspect its values. The selected slide is the one the 10-step engine will audit.</p>
+    <p class="desc">Click a slide to inspect its values. Below, choose whether the audit covers that one slide or a whole brand set.</p>
     <div class="queue" id="queue"></div>
   </div>
 
@@ -124,40 +246,91 @@
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <h3>Slide preview <span id="inspName" style="color:var(--accent);font-weight:700;font-size:14px"></span></h3>
-        <button class="btn heal sm" onclick="downloadSlide(selId)">⬇ Download this slide (.pptx)</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn ghost sm" onclick="openScaleMapModal()">Feature → 0–1 scale map</button>
+          <button class="btn heal sm" onclick="downloadSlide(selId)">⬇ Download this slide (.pptx)</button>
+        </div>
       </div>
       <div class="slidebox" id="inspSlide"></div>
       <div class="scanmsg" id="inspMsg" style="margin-top:10px"></div>
     </div>
     <div class="card">
-      <h3>Aesthetic variables — instant readout</h3>
-      <p class="desc">All 10 independent variables (priority-ordered) + the dependent variable, measured on upload.</p>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <div>
+          <h3>Aesthetic variables — instant readout</h3>
+          <p class="desc" id="varDesc">Raw measured values in their native units. Convert on demand to the shared 0–1 attainment scale used for dwell-time.</p>
+        </div>
+        <div class="samplebar" id="scaleModeBar" style="margin-top:0">
+          <button type="button" id="scaleRawBtn" class="on" onclick="setScaleMode('raw')">Raw data (mixed units)</button>
+          <button type="button" id="scaleNormBtn" onclick="setScaleMode('norm')">Convert to 0–1 scale</button>
+        </div>
+      </div>
+      <div class="scalelegend" id="scaleLegend">Showing <b>raw feature values</b> — each principle keeps its own unit (words, %, :1, pt, ppi…). Click a card for the measurement stack. Use <b>Convert to 0–1 scale</b> when you want every feature on the same attainment scale.</div>
       <div class="varwrap" id="varWrap"></div>
+      <div class="convdetail" id="convDetail" style="display:none"></div>
     </div>
   </div>
 
   <div class="card" id="xlsCard" style="display:none">
-    <h3>Simulated feature dataset (Excel view)</h3>
-    <p class="desc">Doctor-level grain · one row per brand slide · 10 principles (X) + dwell-time (Y). This is the data the regression model consumes.</p>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+      <div>
+        <h3>Simulated feature dataset (Excel view)</h3>
+        <p class="desc" id="xlsDesc">Doctor-level grain · one row per brand slide · 10 principles (X) + dwell-time (Y). Currently showing <b>raw units</b>.</p>
+      </div>
+      <div class="samplebar" style="margin-top:0">
+        <button type="button" id="xlsRawBtn" class="on" onclick="setScaleMode('raw')">Raw columns</button>
+        <button type="button" id="xlsNormBtn" onclick="setScaleMode('norm')">0–1 columns</button>
+      </div>
+    </div>
     <div class="xls">
-      <div class="xtitle">▣ brand_aesthetic_features.xlsx — Sheet1</div>
+      <div class="xtitle" id="xlsTitle">▣ brand_aesthetic_features.xlsx — Sheet1 (raw units)</div>
       <div style="overflow:auto;max-height:340px"><table class="xtable" id="xlsTable"></table></div>
     </div>
   </div>
 
+  <div class="card" id="auditScopeCard">
+    <h3>What should the audit cover?</h3>
+    <p class="desc">Audit the one slide you selected, or the same built-in sets as above — 5, 10, 20, 30 or 40 brands. A brand-set audit scores every slide in that set and applies the recommended action where needed.</p>
+    <div class="samplebar" id="auditScopeBar">
+      <button type="button" id="scopeOne" class="on" onclick="setAuditScope('one')">Selected slide</button>
+      <button type="button" data-n="5" onclick="setAuditScope(5)">5 brands</button>
+      <button type="button" data-n="10" onclick="setAuditScope(10)">10 brands</button>
+      <button type="button" data-n="20" onclick="setAuditScope(20)">20 brands</button>
+      <button type="button" data-n="30" onclick="setAuditScope(30)">30 brands</button>
+      <button type="button" data-n="40" onclick="setAuditScope(40)">40 brands</button>
+    </div>
+    <p class="desc" id="auditScopeHint">Select a slide in the queue, or choose a brand set.</p>
+  </div>
+
   <div class="stepctrl">
-    <button class="btn ghost" onclick="go('home')">← Home</button>
+    <span class="desc" style="margin:0">Use the left panel to move between journey steps.</span>
     <button class="btn brand" id="toEngineBtn" disabled onclick="startEngine()">Run 10-step audit on selected slide →</button>
   </div>
 </section>
 
 <!-- ======================= 10-STEP ENGINE ======================= -->
 <section class="view" id="engine">
-  <div class="phead"><div class="ey">Step 2 · Audit &amp; Self-Heal</div><h2>10-step aesthetic audit <span id="engBrand" style="color:var(--accent)"></span></h2><p>Each step checks one principle in priority order, shows input vs output, gives a recommendation, and — when it fails — self-heals the slide and re-ingests it before moving on.</p></div>
+  <div class="phead"><div class="ey">Audit &amp; Recommended Action</div><h2>10-step aesthetic audit <span id="engBrand" style="color:var(--accent)"></span></h2><p id="engScopeDesc">Opened from Load Slides after you pick a slide or brand sample. Each of the 10 steps uses that same scope.</p></div>
 
   <div class="card" style="padding:14px 18px">
+    <div class="scopechip" id="engScopeChip">Scope not set — go to Load Slides first.</div>
     <div class="steprail" id="stepRail"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--grey)">
+    <div class="principle-brief" id="principleBrief">
+      <div class="pb-ey">Aesthetic principle</div>
+      <div class="pb-title" id="pbTitle">Start the audit to see each principle’s definition and requirement</div>
+      <div class="pb-grid">
+        <div class="pb-block">
+          <div class="pb-lbl">Definition</div>
+          <p id="pbDef">Each of the 10 steps below is one aesthetic rule. When a step is active, its meaning and exact pass requirement appear here.</p>
+        </div>
+        <div class="pb-block req">
+          <div class="pb-lbl">Requirement / recommended rule</div>
+          <p id="pbRule">Targets such as ≤ 20 words or 70 : 30 image:text will show for the selected step.</p>
+        </div>
+      </div>
+      <div class="pb-meta" id="pbMeta"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--grey);margin-top:10px">
       <span id="engProgress">Step 0 of 10</span>
       <span>Dwell-time so far: <b id="engDwell" style="color:var(--accent)">–</b></span>
     </div>
@@ -166,31 +339,114 @@
   <div class="grid2" style="align-items:start">
     <div class="card" style="position:sticky;top:76px">
       <h3>Live slide</h3>
+      <div class="brandchips" id="engBrandChips" style="display:none"></div>
       <div class="slidebox" id="engSlide"></div>
       <div class="scanmsg" id="engSlideMsg" style="margin-top:10px"></div>
-      <div style="margin-top:12px">
-        <div style="font-size:12px;color:var(--grey);margin-bottom:4px">Predicted dwell-time (Y)</div>
-        <div class="healbar"><i id="dwellBar" style="width:0%"></i></div>
+      <div class="dwellstack-wrap" style="margin-top:12px">
+        <div style="font-size:12px;color:var(--grey);margin-bottom:6px">Dependent variable · doctor dwell-time (Y)</div>
+        <div id="dwellStack"></div>
+        <div class="dwellcum" id="dwellCum"></div>
       </div>
     </div>
 
     <div class="stepstage" id="stepStage">
       <div style="text-align:center;color:var(--grey);padding:60px 10px">
         <div style="font-size:40px">▶</div>
-        <p>Press <b>Start audit</b> to begin the 10-step journey.</p>
-        <button class="btn" onclick="runStep(0)">Start audit</button>
+        <p>Choose a slide or brand set on <b>Load Slides</b>, then press the audit button — or start here once a scope is ready.</p>
+        <button class="btn" onclick="ensureEngineFromScope()">Start audit from Load Slides choice</button>
       </div>
     </div>
   </div>
 </section>
 
+<!-- ======================= 10 AESTHETIC PRINCIPLES ======================= -->
+<section class="view" id="principles">
+  <div class="phead">
+    <div class="ey">Appendix · Independent variables</div>
+    <h2>10 Aesthetic principles</h2>
+    <p>Priority-ordered rules that score every brand slide. Each principle has a definition (why it matters in clinic) and a hard requirement (the pass target the audit enforces).</p>
+  </div>
+  <div class="prin-legend">
+    <span><b>X</b> Independent variables — the 10 principles</span>
+    <span><b>Y</b> Dependent variable — doctor dwell-time (seconds)</span>
+  </div>
+  <div class="prin-grid" id="prinGrid"></div>
+  <div class="stepctrl">
+    <button class="btn ghost" onclick="go('cv')">← CV Algorithms</button>
+    <button class="btn brand" onclick="go('stack')">Powered by →</button>
+  </div>
+</section>
+
+<!-- ======================= POWERED BY / TECH STACK ======================= -->
+<section class="view" id="stack">
+  <div class="phead">
+    <div class="ey">Appendix · Platform fabric</div>
+    <h2>Powered by — tools, tech stack &amp; libraries</h2>
+    <p>Everything that contributes to AestheticIQ end-to-end: the browser portal, computer-vision measurement, self-healing math, exports, optional API, and enterprise serve path.</p>
+  </div>
+  <div class="stack-legend">
+    <span class="on-demo">Used in this POC demo</span>
+    <span class="on-prod">Target / production path</span>
+    <span class="on-opt">Optional backend wiring</span>
+  </div>
+  <div id="stackRoot"></div>
+  <div class="stepctrl">
+    <button class="btn ghost" onclick="go('principles')">← 10 Aesthetic principles</button>
+    <button class="btn brand" onclick="go('qa')">Q&amp;A prep →</button>
+  </div>
+</section>
+
+<!-- ======================= Q&A / INTERVIEW PREP ======================= -->
+<section class="view" id="qa">
+  <div class="phead">
+    <div class="ey">Appendix · Panel readiness</div>
+    <h2>Q&amp;A — expected interview questions</h2>
+    <p>Practice answers for a panel walkthrough of AestheticIQ: business problem, product journey, principles, CV engines, self-healing, architecture, tech choices, out-of-box challenges, and general interview probes.</p>
+  </div>
+  <div class="qa-toolbar">
+    <input type="search" id="qaSearch" class="qa-search" placeholder="Search questions…" oninput="filterQa()" autocomplete="off">
+    <div class="qa-filters" id="qaFilters"></div>
+  </div>
+  <div class="qa-actions">
+    <button type="button" class="btn ghost sm" onclick="expandAllQa(true)">Expand all</button>
+    <button type="button" class="btn ghost sm" onclick="expandAllQa(false)">Collapse all</button>
+    <span class="qa-count" id="qaCount"></span>
+  </div>
+  <div id="qaRoot"></div>
+  <div class="stepctrl">
+    <button class="btn ghost" onclick="go('stack')">← Powered by</button>
+    <button class="btn brand" onclick="go('load')">Open Load Slides →</button>
+  </div>
+</section>
+
 <!-- ======================= CV ALGORITHMS ======================= -->
 <section class="view" id="cv">
-  <div class="phead"><div class="ey">Step 3 · Vision Engines</div><h2>The 3 computer-vision algorithms &amp; what they measure</h2><p>Each principle is a pixel-level property. PPOCR, DexiNed and YOLOv3 each own a family of those properties — here's which engine covers which principle, and how.</p></div>
+  <div class="phead"><div class="ey">Appendix · Vision Engines</div><h2>The 3 computer-vision algorithms &amp; what they measure</h2><p>PPOCR, DexiNed and YOLOv3 turn slide pixels into the feature values the 10-step audit uses. Open each walkthrough to see the execution pipeline as an interactive animation.</p></div>
+
+  <div class="cv-hero-algos">
+    <div class="cv-hero-card ppocr">
+      <div class="tag">Text</div>
+      <h3>PPOCR</h3>
+      <p>Detects &amp; reads text → word count, text area, contrast ROIs.</p>
+      <button type="button" class="btn sm" onclick="openCvWalkthrough('ppocr')">▶ How PPOCR works</button>
+    </div>
+    <div class="cv-hero-card dexined">
+      <div class="tag">Edges / space</div>
+      <h3>DexiNed</h3>
+      <p>Dense edge map → free space % and layout centring.</p>
+      <button type="button" class="btn heal sm" onclick="openCvWalkthrough('dexined')">▶ How DexiNed works</button>
+    </div>
+    <div class="cv-hero-card yolo">
+      <div class="tag">Objects</div>
+      <h3>YOLOv3</h3>
+      <p>Detect + NMS → object count and image footprint.</p>
+      <button type="button" class="btn sm" style="background:var(--accent);border-color:var(--accent);color:#fff" onclick="openCvWalkthrough('yolo')">▶ How YOLOv3 works</button>
+    </div>
+  </div>
 
   <div class="card">
     <h3>Coverage matrix</h3>
-    <p class="desc">Which engine measures which of the 10 principles (OpenCV handles the plain pixel-stat ones).</p>
+    <p class="desc">Which engine measures which of the 10 principles. Where a CV algorithm applies, use <b>How … works</b> for the animated execution steps. OpenCV covers plain pixel-stat principles (colour, light, font, resolution).</p>
     <div style="overflow:auto">
     <table class="matrix" id="cvMatrix">
       <thead><tr><th>#  Aesthetic principle (priority order)</th><th>PPOCR<br><small>text</small></th><th>DexiNed<br><small>edges/space</small></th><th>YOLOv3<br><small>objects</small></th><th>OpenCV<br><small>pixel stats</small></th></tr></thead>
@@ -223,16 +479,42 @@
     </div>
   </div>
 
-  <div class="stepctrl"><button class="btn ghost" onclick="go('engine')">← Back to engine</button><button class="btn brand" onclick="go('report')">See the report →</button></div>
+  <div class="stepctrl">
+    <button class="btn ghost" onclick="go('principles')">← 10 Aesthetic principles</button>
+    <button class="btn brand" onclick="go('report')">Open Report →</button>
+  </div>
 </section>
 
-<!-- ======================= REPORT ======================= -->
+<!-- ======================= REPORT / EXECUTIVE OUTPUT ======================= -->
 <section class="view" id="report">
-  <div class="phead"><div class="ey">Step 4 · Outcome</div><h2>Audit report &amp; dwell-time uplift</h2><p>Before vs after the self-healing loop for the audited slide, and the full per-principle result.</p></div>
+  <div class="exec-banner">
+    <div class="exec-logo" aria-hidden="true">
+      <div class="mark">◈</div>
+      <div>
+        <div class="co">Dr. Reddy's Laboratories</div>
+        <div class="prod">AestheticIQ · Executive audit output</div>
+      </div>
+    </div>
+    <div class="exec-meta" id="execMeta">Complete the 10-step audit, then open this page via <b>Next output</b>.</div>
+  </div>
 
-  <div class="grid2">
+  <div class="phead" style="margin-top:18px">
+    <div class="ey">Step journeys · Report</div>
+    <h2>Slide improvement showcase</h2>
+    <p>Board-ready view of predicted doctor dwell-time uplift across the audited sample — with branded downloads for leadership, medical and commercial teams.</p>
+  </div>
+
+  <div class="exec-kpis" id="execKpis">
+    <div class="exec-kpi"><div class="lbl">Sample size</div><div class="val" id="kpiN">–</div><div class="sub">brands audited</div></div>
+    <div class="exec-kpi"><div class="lbl">Avg dwell before</div><div class="val" id="repBefore">–</div><div class="sub">seconds (Y)</div></div>
+    <div class="exec-kpi accent"><div class="lbl">Avg dwell after</div><div class="val" id="repAfter">–</div><div class="sub">seconds (Y)</div></div>
+    <div class="exec-kpi good"><div class="lbl">Avg uplift</div><div class="val" id="repUplift">–</div><div class="sub">absolute &amp; %</div></div>
+    <div class="exec-kpi"><div class="lbl">Principles clear</div><div class="val" id="repPass">–</div><div class="sub">after actions</div></div>
+  </div>
+
+  <div class="grid2" style="margin-top:14px">
     <div class="card">
-      <h3>Compliance &amp; dwell-time</h3>
+      <h3>Compliance score</h3>
       <div class="scoreline">
         <svg class="ring" viewBox="0 0 120 120">
           <circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/>
@@ -240,38 +522,121 @@
           <text id="repRingTxt" x="60" y="67" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">–</text>
         </svg>
         <div>
-          <div style="font-size:13px;color:var(--grey)">Principles passing after heal</div>
-          <div id="repPass" style="font-size:22px;font-weight:800;color:var(--good)">–</div>
-          <div style="margin-top:10px;font-size:13px;color:var(--grey)">Dwell-time uplift</div>
-          <div id="repUplift" style="font-size:22px;font-weight:800;color:var(--accent)">–</div>
+          <div style="font-size:13px;color:var(--grey)">Share of principles on target after the audit</div>
+          <div id="repVerdict" style="margin-top:10px;font-size:13.5px;color:var(--ink);line-height:1.5"></div>
         </div>
       </div>
-      <div style="margin-top:16px;font-size:13px;color:var(--grey)" id="repVerdict"></div>
     </div>
-    <div class="card">
-      <h3>Before → after</h3>
-      <div class="io2" style="margin:0">
-        <div class="iobox in"><h4>⬤ Before heal</h4><div class="big" id="repBefore">–</div><div class="sub">predicted dwell-time</div></div>
-        <div class="iobox out"><h4>⬤ After heal</h4><div class="big" id="repAfter">–</div><div class="sub">predicted dwell-time</div></div>
+    <div class="card exec-dlcard">
+      <h3>Download entire sample</h3>
+      <p class="desc">Export the executive pack with Dr. Reddy's / AestheticIQ branding to your local Downloads folder.</p>
+      <div class="exec-dlrow">
+        <button type="button" class="btn brand" onclick="downloadExecPack('pptx')">⬇ PowerPoint (.pptx)</button>
+        <button type="button" class="btn" onclick="downloadExecPack('docx')">⬇ Word (.docx)</button>
+        <button type="button" class="btn ghost" onclick="downloadExecPack('pdf')">⬇ PDF (.pdf)</button>
       </div>
-      <p style="font-size:12.5px;color:var(--grey);margin-top:12px">Self-healing moved failing principles to their target values, raising the slide's predicted doctor dwell-time.</p>
+      <div class="exec-dllog" id="execDlLog">Includes cover, KPIs, per-brand uplift and healed slides where applicable.</div>
     </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Before → after slide improvement</h3>
+    <p class="desc">Visual comparison for each brand in the sample after all 10 recommended-action steps.</p>
+    <div class="exec-gallery" id="execGallery"></div>
+  </div>
+
+  <div class="card" id="batchCard" style="display:none">
+    <h3 id="batchTitle">Brand-set result</h3>
+    <p class="desc" id="batchDesc"></p>
+    <div style="overflow:auto;max-height:420px"><table class="sumtable" id="batchTable"><thead><tr><th>Brand slide</th><th>Therapy</th><th>Pass before</th><th>Dwell before</th><th>Pass after</th><th>Dwell after</th><th>Δ sec</th><th>Uplift</th></tr></thead><tbody></tbody></table></div>
   </div>
 
   <div class="card">
-    <h3>Per-principle audit result</h3>
-    <div style="overflow:auto"><table class="sumtable" id="repTable"><thead><tr><th>#</th><th>Principle</th><th>Measured</th><th>Target</th><th>Engine</th><th>Status</th><th>Healed to</th></tr></thead><tbody></tbody></table></div>
+    <h3 id="repDetailTitle">Per-principle audit result</h3>
+    <div style="overflow:auto"><table class="sumtable" id="repTable"><thead><tr><th>#</th><th>Principle</th><th>Measured</th><th>Target</th><th>Engine</th><th>Status</th><th>Updated to</th></tr></thead><tbody></tbody></table></div>
   </div>
 
   <div class="stepctrl">
-    <button class="btn ghost" onclick="go('engine')">← Back to engine</button>
-    <button class="btn" onclick="go('load')">↻ Audit another slide</button>
+    <button class="btn ghost" onclick="go('load')">← Back to Load Slides</button>
+    <button class="btn" onclick="go('load')">↻ Audit another sample</button>
   </div>
 
   <div class="foot">AestheticIQ · Self-Healing Visual Aesthetic Framework · Dr. Reddy's Laboratories (POC). All input data is simulated for demonstration.</div>
 </section>
 
+  </div><!-- /.appmain -->
+</div><!-- /.app-shell -->
+
 </main>
+
+<div class="modal-back" id="scaleMapModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="scaleMapTitle" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <div class="ey">Selected slide · scale map</div>
+        <h3 id="scaleMapTitle">Feature → number scale map <span id="scaleMapBrand" style="color:var(--accent)"></span></h3>
+      </div>
+      <button type="button" class="modal-close" id="scaleMapCloseBtn" onclick="closeScaleMapModal()" aria-label="Close">×</button>
+    </div>
+    <p class="desc" id="scaleMapDesc">Tool / library and poor→0 / good→1 anchors are fixed for every principle. The <b>This slide</b> columns update when you select a different brand.</p>
+    <div class="modal-preview" id="scaleMapPreview"></div>
+    <div style="overflow:auto;max-height:min(52vh,420px);margin-top:12px">
+      <table class="sumtable" id="scaleMapTable">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Raw unit</th>
+            <th>Tool / library</th>
+            <th>0 = poor</th>
+            <th>1 = good</th>
+            <th>This slide (raw)</th>
+            <th>This slide (0–1)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="stepctrl" style="margin-top:14px">
+      <button type="button" class="btn ghost" onclick="closeScaleMapModal()">Close</button>
+      <button type="button" class="btn brand" onclick="closeScaleMapModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back cv-walk-modal" id="cvWalkModal" hidden>
+  <div class="modal cv-walk-dialog" role="dialog" aria-modal="true" aria-labelledby="cvWalkTitle" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <div class="ey" id="cvWalkEy">Computer vision</div>
+        <h3 id="cvWalkTitle">Algorithm walkthrough</h3>
+      </div>
+      <button type="button" class="modal-close" onclick="closeCvWalkthrough()" aria-label="Close">×</button>
+    </div>
+    <div id="cvWalkBody"></div>
+    <div class="stepctrl" style="margin-top:14px">
+      <button type="button" class="btn ghost" onclick="closeCvWalkthrough()">Close</button>
+      <button type="button" class="btn brand" onclick="closeCvWalkthrough()">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back compare-modal" id="slideCompareModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="slideCompareTitle" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <div class="ey">Maximized comparison</div>
+        <h3 id="slideCompareTitle">Input vs output slide</h3>
+      </div>
+      <button type="button" class="modal-close" onclick="closeSlideCompare()" aria-label="Close">×</button>
+    </div>
+    <div id="slideCompareBody"></div>
+    <div class="stepctrl" style="margin-top:14px">
+      <button type="button" class="btn ghost" onclick="closeSlideCompare()">Close</button>
+      <button type="button" class="btn brand" onclick="closeSlideCompare()">Done</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <!-- App modules — load in order (no bundler required) -->
