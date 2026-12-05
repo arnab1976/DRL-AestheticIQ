@@ -153,6 +153,25 @@ function slideCompareHtml(beforeSlide, afterSlide, title, change){
     <div class="zoomhint">Click either slide to open a maximized side-by-side comparison. Look for the principle badge and layout differences between input and output.</div>
   </div>`;
 }
+function compareMarkPlan(pack){
+  const list = Array.isArray(pack.changes) && pack.changes.length
+    ? pack.changes
+    : (pack.change ? [pack.change] : []);
+  const pis=[];
+  const cuts={};
+  list.forEach(ch=>{
+    const pi=typeof ch.principleIndex==='number' ? ch.principleIndex
+      : (typeof eng?.step==='number' ? eng.step : null);
+    if(pi===null) return;
+    pis.push(pi);
+    const pDef=(typeof P!=='undefined') ? P[pi] : null;
+    const fromN=typeof ch.fromVal==='number' ? ch.fromVal : null;
+    const toN=typeof ch.toVal==='number' ? ch.toVal : null;
+    cuts[pi]=pDef ? !!pDef.invert : (fromN!==null && toN!==null ? fromN>toN : false);
+  });
+  return {pis:[...new Set(pis)], cuts, list};
+}
+
 function openSlideCompare(key){
   const pack=compareStore[key]; if(!pack) return;
   pack.markOn=!!pack.markOn;
@@ -161,34 +180,38 @@ function openSlideCompare(key){
   const title=document.getElementById('slideCompareTitle');
   if(!modal||!body) return;
   if(title) title.textContent=pack.title;
-  const ch=pack.change;
-  const pi=(ch && typeof ch.principleIndex==='number') ? ch.principleIndex
-    : (typeof eng?.step==='number' ? eng.step : null);
-  const fromLbl=ch?`Original · ${ch.fromLabel}`:'Original input slide';
-  const toLbl=ch?`After action · ${ch.toLabel}`:'Output slide after action';
-  const pDef = (pi!==null && typeof P!=='undefined') ? P[pi] : null;
-  const fromN = ch && typeof ch.fromVal==='number' ? ch.fromVal : null;
-  const toN = ch && typeof ch.toVal==='number' ? ch.toVal : null;
-  const isCut = pDef ? !!pDef.invert : (fromN!==null && toN!==null ? fromN>toN : false);
-  const markBtn = pi!==null
-    ? `<button type="button" class="btn ${pack.markOn?'heal':'ghost'} sm" id="markChangesBtn" onclick="toggleCompareMarks('${key}')">${pack.markOn?'◉ Changes marked — hide':'◎ Mark changes on output'}</button>`
+  const plan=compareMarkPlan(pack);
+  const ch=plan.list[0]||null;
+  const multi=plan.list.length>1;
+  const fromLbl=ch?`Original · ${multi?(plan.list.length+' principles'):ch.fromLabel}`:'Original input slide';
+  const toLbl=ch?`After action · ${multi?'rectified':ch.toLabel}`:'Output slide after action';
+  const anyCut=plan.pis.some(pi=>plan.cuts[pi]);
+  const markBtn = plan.pis.length
+    ? `<button type="button" class="btn ${pack.markOn?'heal':'ghost'} sm" id="markChangesBtn" onclick="toggleCompareMarks('${key}')">${pack.markOn?'◉ Changes marked — hide':'◎ Mark the changes'}</button>`
     : '';
-  const beforeOpts = pack.markOn && pi!==null ? {markPrinciple:pi, markSide:'before', markCut:isCut} : {};
-  const afterOpts = pack.markOn && pi!==null ? {markPrinciple:pi, markSide:'after', markCut:false} : {};
-  const hintOn = isCut
-    ? 'Left: red ✕ marks what was cut on the input. Right: teal boxes show the cleaned output.'
+  const beforeOpts = pack.markOn && plan.pis.length
+    ? {markPrinciples:plan.pis, markSide:'before', markCuts:plan.cuts}
+    : {};
+  const afterOpts = pack.markOn && plan.pis.length
+    ? {markPrinciples:plan.pis, markSide:'after', markCuts:Object.fromEntries(plan.pis.map(pi=>[pi,false]))}
+    : {};
+  const hintOn = anyCut
+    ? 'Left: ✕ / ▲ marks problems on the input. Right: teal boxes show healed regions on the output.'
     : 'Left: amber ▲ marks what was too low on the input. Right: teal boxes show where the action raised it.';
+  const note = multi
+    ? `<div class="changenote"><b>What changed</b><br>${plan.list.map(c=>`${c.principle}: <b>${c.fromVal}${c.unit||''}</b> → <b>${c.toVal}${c.unit||''}</b>`).join('<br>')}</div>`
+    : (ch?changeNoteHtml(ch.principle, ch.fromVal, ch.toVal, ch.unit):'');
   body.innerHTML=`
-  ${ch?changeNoteHtml(ch.principle, ch.fromVal, ch.toVal, ch.unit):''}
+  ${note}
   <div class="compare-toolbar">
     ${markBtn}
-    <span class="markhint">${pack.markOn?hintOn:'Click Mark changes to flag problems on the input slide and show fixes on the output — for every step.'}</span>
+    <span class="markhint">${pack.markOn?hintOn:'Click Mark the changes to flag problems on the input slide and show fixes on the output.'}</span>
   </div>
   <div class="slidecmp">
-    <div class="cmp before-marked"><div class="cap">${fromLbl}${pack.markOn?` <em class="${isCut?'cut':'boost'}">${isCut?'✕ problem · cut':'▲ problem · raise'}</em>`:''}</div><div class="box">${slideHTML(pack.beforeSlide, beforeOpts)}</div></div>
+    <div class="cmp before-marked"><div class="cap">${fromLbl}${pack.markOn?` <em class="${anyCut?'cut':'boost'}">${anyCut?'✕ / ▲ problems':'▲ problem · raise'}</em>`:''}</div><div class="box">${slideHTML(pack.beforeSlide, beforeOpts)}</div></div>
     <div class="cmp after-marked"><div class="cap">${toLbl}${pack.markOn?' <em>changes marked</em>':''}</div><div class="box">${slideHTML(pack.afterSlide, afterOpts)}</div></div>
   </div>
-  <p class="desc" style="margin-top:10px">Left = original measured slide. Right = same slide after the recommended action (${ch?ch.fromLabel+' → '+ch.toLabel:'updated principle'}).</p>`;
+  <p class="desc" style="margin-top:10px">Left = original measured slide. Right = same slide after recommended actions${multi?` (${plan.list.length} principles healed)`:ch?` (${ch.fromLabel} → ${ch.toLabel})`:''}.</p>`;
   modal.hidden=false;
   document.body.classList.add('modal-open');
 }
@@ -455,7 +478,7 @@ function runStep(i){
 
 function ensureBatchStepState(i){
   const p=P[i];
-  if(!eng.results[i]){
+  if(!eng.results[i] || !Array.isArray(eng.results[i].byBrand)){
     const byBrand=eng.brands.map(b=>({
       id:b.id, name:b.name, therapy:b.therapy||'',
       measured:b.work[i].v,
@@ -464,7 +487,11 @@ function ensureBatchStepState(i){
       beforeDwell:brandDwell(b)
     }));
     eng.results[i]={
-      p, batch:true, healed:false, ok:false, healedTo:null,
+      ...(eng.results[i]||{}),
+      p, batch:true,
+      healed:!!(eng.results[i]&&eng.results[i].healed),
+      ok:!!(eng.results[i]&&eng.results[i].ok),
+      healedTo:(eng.results[i]&&eng.results[i].healedTo)||null,
       measured:byBrand.filter(r=>!r.ok).length,
       byBrand
     };
@@ -678,98 +705,18 @@ function finishEngine(){
 }
 function openExecutiveOutput(){
   if(!eng || !eng.finished){ toast('Finish the audit first'); return; }
-  buildReport();
-  go('report');
-  toast('Executive result ready · download PDF, Word or PowerPoint');
+  if(typeof buildJourneyReport==='function') buildJourneyReport();
+  if(typeof openReportSource==='function') openReportSource('journey');
+  else { go('report'); }
+  toast(activeReports && activeReports.regression
+    ? 'Journey report ready · open Compare to diff vs Regression'
+    : 'Journey report ready · run Regression Apply, then open Compare');
 }
 
 /* ============================================================
-   REPORT / EXECUTIVE OUTPUT
+   REPORT / EXECUTIVE OUTPUT — Phase A lives in 09-report.js
    ============================================================ */
-function execSummary(){
-  if(!eng || !eng.rows) return null;
-  const rows=eng.rows;
-  const n=rows.length;
-  const before=+(rows.reduce((s,r)=>s+r.beforeDwell,0)/n).toFixed(1);
-  const after=+(rows.reduce((s,r)=>s+r.afterDwell,0)/n).toFixed(1);
-  const pass=+(rows.reduce((s,r)=>s+r.afterPass,0)/n).toFixed(1);
-  const abs=+(after-before).toFixed(1);
-  const up=before>0?Math.round((after-before)/before*100):0;
-  const healedSteps=(eng.results||[]).filter(r=>r.healed).length;
-  return {n, before, after, pass, abs, up, healedSteps, rows, mode:eng.mode};
-}
 function buildReport(){
-  const sum=execSummary(); if(!sum) return;
-  const score=Math.round(sum.pass/10*100);
-  const ring=document.getElementById('repRing');
-  if(ring) ring.style.strokeDashoffset=314-(314*score/100);
-  const set=(id,txt)=>{const el=document.getElementById(id); if(el) el.textContent=txt;};
-  set('repRingTxt', score);
-  set('kpiN', String(sum.n));
-  set('repPass', sum.pass+' / 10');
-  set('repBefore', sum.before+'s');
-  set('repAfter', sum.after+'s');
-  set('repUplift', (sum.abs>=0?'+':'')+sum.abs+'s · +'+sum.up+'%');
-  const who=sum.mode==='batch'?('the '+sum.n+'-brand sample'):(eng.base&&eng.base.name)||'this slide';
-  const verdict=document.getElementById('repVerdict');
-  if(verdict){
-    verdict.innerHTML = sum.up>0
-      ? `<span class="pill pass">H₁ supported</span> Recommended actions raised predicted dwell-time for <b>${who}</b> from <b>${sum.before}s</b> to <b>${sum.after}s</b> (<b>+${sum.abs}s · +${sum.up}%</b>). ${sum.healedSteps} of 10 principles received an update.`
-      : `<span class="pill warn">Already strong</span> ${who} was near-compliant; dwell-time held at <b>${sum.after}s</b>.`;
-  }
-  const meta=document.getElementById('execMeta');
-  if(meta){
-    const when=new Date().toLocaleString();
-    meta.innerHTML=`<b>Dr. Reddy's Laboratories</b> · AestheticIQ self-healing audit · ${sum.n} brand${sum.n===1?'':'s'} · generated ${when}`;
-  }
-
-  const batchCard=document.getElementById('batchCard');
-  if(batchCard){
-    batchCard.style.display='block';
-    set('batchTitle', sum.n+'-brand executive scorecard');
-    const bd=document.getElementById('batchDesc');
-    if(bd) bd.textContent='One row per brand after all 10 steps. Absolute seconds and % uplift vs audit start.';
-    set('repDetailTitle','Per-principle result across the sample');
-    const bb=document.querySelector('#batchTable tbody');
-    if(bb){
-      bb.innerHTML='';
-      sum.rows.forEach(r=>{
-        const tr=document.createElement('tr');
-        tr.innerHTML=`<td><b>${r.name}</b></td><td>${r.therapy||'—'}</td><td>${r.beforePass}/10</td><td>${r.beforeDwell}s</td><td>${r.afterPass}/10</td><td>${r.afterDwell}s</td><td style="color:var(--good);font-weight:700">${r.upliftAbs>=0?'+':''}${r.upliftAbs}s</td><td style="color:var(--accent);font-weight:700">+${r.uplift}%</td>`;
-        bb.appendChild(tr);
-      });
-    }
-  }
-
-  const gallery=document.getElementById('execGallery');
-  if(gallery){
-    gallery.innerHTML=sum.rows.map(r=>{
-      const metaB={name:r.name, therapy:r.therapy||'', mol:r.mol||'', hue:r.hue||'#1f2a44', q:0.55};
-      const beforeSlide=slideFromWork(metaB, r.beforeWork||[], 'Before audit');
-      const afterSlide=slideFromWork(metaB, r.afterWork||[], 'After 10 steps ✓');
-      return `<div class="exec-pair">
-        <div class="exec-pair-head"><b>${r.name}</b><span>${r.therapy||''}</span><span class="up">${r.beforeDwell}s → ${r.afterDwell}s · ${r.upliftAbs>=0?'+':''}${r.upliftAbs}s · +${r.uplift}%</span></div>
-        <div class="exec-pair-slides">
-          <div class="cmp"><div class="cap">Before</div><div class="box">${slideHTML(beforeSlide)}</div></div>
-          <div class="cmp"><div class="cap">After actions</div><div class="box">${slideHTML(afterSlide)}</div></div>
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  const tb=document.querySelector('#repTable tbody');
-  if(tb){
-    tb.innerHTML='';
-    (eng.results||[]).forEach((r,i)=>{
-      const p=P[i];
-      const mStr=r.batch
-        ? (r.measured===0?'all on target':r.measured+' of '+eng.n+' needed action')
-        : (typeof r.measured==='number'?r.measured+p.unit:r.measured);
-      const tr=document.createElement('tr');
-      tr.innerHTML=`<td>${i+1}</td><td><b>${p.k}</b> <span style="color:var(--grey);font-size:11px">${p.pr}</span></td><td>${mStr}</td><td>${p.tgt}</td><td style="font-size:12px">${p.eng}</td>
-        <td>${r.healed?'<span class="pill heal">UPDATED</span>':'<span class="pill pass">PASS</span>'}</td>
-        <td>${r.healed?('<b style="color:var(--heal)">'+p.good+p.unit+'</b>'):'—'}</td>`;
-      tb.appendChild(tr);
-    });
-  }
+  if(typeof buildJourneyReport==='function' && eng && eng.finished) buildJourneyReport();
+  if(typeof renderActiveReport==='function') renderActiveReport();
 }

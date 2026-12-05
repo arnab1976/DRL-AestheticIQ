@@ -10,6 +10,9 @@ backend/.venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+backend/aestheticiq_reports.db
+backend/.env
+*.db
 
 # Editor / OS
 .vscode/

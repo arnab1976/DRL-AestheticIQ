@@ -84,7 +84,7 @@ function changeMarkOverlays(pi, g, {side='after', cut=false}={}){
 }
 
 // Rich detailing-slide renderer (SVG) — visuals follow the 10 measured principle values.
-function slideHTML(slide,{mini=false, markPrinciple=null, markSide='after', markCut=false}={}){
+function slideHTML(slide,{mini=false, markPrinciple=null, markPrinciples=null, markSide='after', markCut=false, markCuts=null}={}){
   const hue=slide.hue||'#1f2a44';
   const v = i => (slide.vals && slide.vals[i] && typeof slide.vals[i].v==='number') ? slide.vals[i].v : null;
   const words = v(0) ?? 24;
@@ -181,11 +181,13 @@ function slideHTML(slide,{mini=false, markPrinciple=null, markSide='after', mark
 
   const gOpen = `<g transform="translate(${shift} 0) scale(${contentScale})">`;
   const gClose = `</g>`;
-  const markPi = (typeof markPrinciple==='number') ? markPrinciple : null;
-  const marks = markPi!==null
-    ? changeMarkOverlays(markPi, {leftW, rightX, rightW, pad, nlines, shift}, {side:markSide||'after', cut:!!markCut})
-    : '';
-  const markClass = markPi!==null ? ` slide-marked mark-${markSide||'after'}${markCut?' mark-cut':' mark-boost'}` : '';
+  const markList = Array.isArray(markPrinciples) ? markPrinciples.filter(i=>typeof i==='number')
+    : (typeof markPrinciple==='number' ? [markPrinciple] : []);
+  const marks = markList.map(pi=>{
+    const cut = markCuts && typeof markCuts[pi]==='boolean' ? markCuts[pi] : !!markCut;
+    return changeMarkOverlays(pi, {leftW, rightX, rightW, pad, nlines, shift}, {side:markSide||'after', cut});
+  }).join('');
+  const markClass = markList.length ? ` slide-marked mark-${markSide||'after'}${markCut?' mark-cut':' mark-boost'}` : '';
 
   const svg=`<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" font-family="Segoe UI,Arial,sans-serif" class="${markClass.trim()}">
     <rect width="1280" height="720" fill="${bg}"/>

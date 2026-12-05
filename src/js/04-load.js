@@ -25,6 +25,7 @@ function addUploaded(file){
   refreshAuditScope();
 }
 function loadSimBatch(n){
+  if(typeof clearActiveDwellModel==='function') clearActiveDwellModel();
   queue=[]; selId=null;                       // fresh batch of exactly n brands
   for(let i=0;i<n && i<SAMPLE_BRANDS.length;i++){
     const b=SAMPLE_BRANDS[i];
@@ -34,13 +35,18 @@ function loadSimBatch(n){
   renderQueue();if(queue.length)selectSlide(queue[0].id);
   toast('Loaded '+n+'-brand sample set · audit will cover all '+n);
   refreshAuditScope();
+  const regResults=document.getElementById('regResults');
+  if(regResults) regResults.hidden=true;
 }
 function clearQueue(){
+  if(typeof clearActiveDwellModel==='function') clearActiveDwellModel();
   queue=[];selId=null;openFeat=null;renderQueue();
   document.getElementById('inspectWrap').style.display='none';
   document.getElementById('xlsCard').style.display='none';
   closeScaleMapModal();
   refreshAuditScope();
+  const regResults=document.getElementById('regResults');
+  if(regResults) regResults.hidden=true;
 }
 
 function setAuditScope(scope){

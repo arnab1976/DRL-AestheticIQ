@@ -1,6 +1,10 @@
 fastapi>=0.110
 uvicorn[standard]>=0.29
 python-multipart>=0.0.9
+pydantic>=2.6
+# --- Phase C: report persistence (Postgres or SQLite) ---
+SQLAlchemy>=2.0
+psycopg[binary]>=3.1
 # --- Computer-vision stack (wire real engines in cv_pipeline.py) ---
 opencv-python-headless>=4.9
 numpy>=1.26

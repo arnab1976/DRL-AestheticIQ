@@ -23,6 +23,7 @@ const DIST = path.join(ROOT, 'dist');
 const JS_MODULES = [
   '01-data.js', '02-core.js', '03-render-slide.js',
   '04-load.js', '05-engine.js', '06-cv.js', '07-pptx.js',
+  '08-regression.js', '09-report.js', '10-persist.js', '11-harden.js',
 ];
 
 function read(p) { return fs.readFileSync(p, 'utf8'); }
@@ -38,6 +39,15 @@ function copyModular() {
   fs.copyFileSync(path.join(SRC, 'css/styles.css'), path.join(DIST, 'css/styles.css'));
   // JS modules
   JS_MODULES.forEach(m => fs.copyFileSync(path.join(SRC, 'js', m), path.join(DIST, 'js', m)));
+  // assets (home imagery etc.)
+  const assetsSrc = path.join(SRC, 'assets');
+  const assetsDist = path.join(DIST, 'assets');
+  if (fs.existsSync(assetsSrc)) {
+    fs.mkdirSync(assetsDist, { recursive: true });
+    fs.readdirSync(assetsSrc).forEach(f => {
+      fs.copyFileSync(path.join(assetsSrc, f), path.join(assetsDist, f));
+    });
+  }
   // index.html
   fs.copyFileSync(path.join(SRC, 'index.html'), path.join(DIST, 'index.html'));
   console.log('✓ dist/index.html           (modular build)');
@@ -53,8 +63,8 @@ function buildSingleFile() {
     '<link rel="stylesheet" href="css/styles.css">',
     '<style>\n' + css + '\n</style>'
   );
-  // remove the 7 module <script src> tags
-  html = html.replace(/<!-- App modules[\s\S]*?07-pptx\.js"><\/script>/,
+  // remove the module <script src> tags
+  html = html.replace(/<!-- App modules[\s\S]*?11-harden\.js"><\/script>/,
     '<!-- App (inlined) -->\n<script>\n' + js + '\n</script>');
   // the boot <script> stays as-is
 

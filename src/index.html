@@ -172,9 +172,10 @@
 
     <div class="side-group">
       <div class="side-h">Step journeys</div>
-      <p class="side-note">Load slides, walk each principle, then open the report.</p>
+      <p class="side-note">Load slides, walk principles, run regression, then open the report.</p>
       <button type="button" class="side-btn" data-v="load" onclick="go('load')"><span class="n">↑</span>Load Slides</button>
       <div class="side-steps" id="sideSteps"></div>
+      <button type="button" class="side-btn" data-v="regression" onclick="go('regression')"><span class="n">Σ</span>Run regression</button>
       <button type="button" class="side-btn" data-v="report" onclick="go('report')"><span class="n">★</span>Report</button>
     </div>
 
@@ -485,6 +486,86 @@
   </div>
 </section>
 
+<!-- ======================= REGRESSION ======================= -->
+<section class="view" id="regression">
+  <div class="phead">
+    <div class="ey">Step journeys · MLR</div>
+    <h2>Run regression equation</h2>
+    <p>Estimate a sample-specific multiple linear regression: dwell-time (Y) on the 10 aesthetic principles (X₁…X₁₀, 0–1 attainment). Coefficients are fitted from the loaded slides (not fixed). After you run it, the portal uses those βs for dwell, heal uplift, and simulate/apply.</p>
+  </div>
+
+  <div class="card" id="regScopeCard">
+    <h3>Regression scope</h3>
+    <p class="desc" id="regScopeHint">Load slides and set audit scope on Load Slides first. Regression uses the same selected slide or brand sample — change the sample and re-run to refit coefficients.</p>
+    <div class="samplebar" style="margin-top:0;justify-content:flex-start">
+      <button type="button" class="btn brand" id="regRunBtn" onclick="runRegression()" disabled>▶ Run regression equation</button>
+      <button type="button" class="btn ghost" onclick="go('load')">← Load Slides</button>
+    </div>
+  </div>
+
+  <div id="regResults" hidden>
+    <div class="grid2" style="align-items:start">
+      <div class="card">
+        <h3>Regression equation</h3>
+        <p class="desc">Y = doctor dwell-time (seconds). Xᵢ = 0–1 attainment for principle i. βs are estimated from the current sample and become the active dwell model for the journey.</p>
+        <div class="reg-eq" id="regEquation">—</div>
+        <div class="reg-kpis" id="regKpis"></div>
+      </div>
+      <div class="card">
+        <h3>Coefficients (β)</h3>
+        <p class="desc">Intercept β₀ plus one fitted coefficient per aesthetic principle — values change when you load a different sample and re-run.</p>
+        <div style="overflow:auto;max-height:320px"><table class="sumtable" id="regCoefTable"><thead><tr><th>Term</th><th>Coefficient</th><th>Meaning</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Per-row fit · residual error %</h3>
+      <p class="desc">For each brand in scope: actual Y, predicted Ŷ from the equation, residual seconds, and residual %.</p>
+      <div style="overflow:auto;max-height:360px"><table class="sumtable" id="regResidTable"><thead><tr><th>Brand slide</th><th>Y actual (s)</th><th>Ŷ predicted (s)</th><th>Residual (s)</th><th>Residual %</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <h3>Principle good anchors (X targets when a rule fails)</h3>
+      <p class="desc">These are the heal targets used when a principle is off-rule. Passing principles keep their current X. Per-slide recommended Xs therefore differ — and <b>Y recommended varies</b> because Y is computed from those Xs (higher Y is better).</p>
+      <div style="overflow:auto"><table class="sumtable" id="regRecTable"><thead><tr><th>#</th><th>Principle</th><th>Requirement</th><th>Heal-to raw</th><th>0–1 attain</th><th>βᵢ</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="card" id="regSimCard">
+      <h3>Simulate recommended values → incremental dwell-time</h3>
+      <p class="desc">For each slide: keep X where the principle already passes; set failing X to the heal-to anchor; then compute Y from the regression / dwell engine. Y recommended is an <b>output</b> — it will not be the same for every brand.</p>
+      <div class="reg-sim-kpis" id="regSimKpis"></div>
+      <div class="samplebar" style="margin-top:12px;justify-content:flex-start">
+        <button type="button" class="btn" id="regSimBtn" onclick="simulateRecommended()">▶ Run with recommended values</button>
+        <button type="button" class="btn heal" id="regApplyBtn" onclick="applyRecommended()" disabled>⟳ Apply recommended values to scope</button>
+      </div>
+      <div class="reg-sim-note" id="regSimNote">Run the simulation to see incremental doctor screen time before applying.</div>
+      <div style="overflow:auto;max-height:300px;margin-top:12px" id="regSimTableWrap" hidden>
+        <table class="sumtable" id="regSimTable"><thead><tr><th>Brand slide</th><th>Y now (s)</th><th>Y recommended (s)</th><th>Δ sec</th><th>Uplift %</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <div class="card" id="regAppliedCard" hidden>
+      <div class="reg-applied-head">
+        <div>
+          <h3>Rectified sample slides</h3>
+          <p class="desc" id="regAppliedDesc">After Apply: same heal rule as the 10-step journey (fail → good anchor, pass → keep). Preview before → after and download the healed pack.</p>
+        </div>
+        <div class="samplebar" style="margin-top:0">
+          <button type="button" class="btn brand" id="regOpenReportBtn" onclick="openRegressionReport()">★ Open Report</button>
+          <button type="button" class="btn heal" id="regDlAllBtn" onclick="downloadRectifiedSample()">⬇ Download rectified sample (.pptx)</button>
+        </div>
+      </div>
+      <div class="reg-applied-kpis" id="regAppliedKpis"></div>
+      <div class="reg-gallery" id="regGallery"></div>
+    </div>
+  </div>
+
+  <div class="stepctrl">
+    <button class="btn ghost" onclick="go('load')">← Load Slides</button>
+    <button class="btn brand" onclick="go('report')">Open Report →</button>
+  </div>
+</section>
+
 <!-- ======================= REPORT / EXECUTIVE OUTPUT ======================= -->
 <section class="view" id="report">
   <div class="exec-banner">
@@ -495,15 +576,122 @@
         <div class="prod">AestheticIQ · Executive audit output</div>
       </div>
     </div>
-    <div class="exec-meta" id="execMeta">Complete the 10-step audit, then open this page via <b>Next output</b>.</div>
+    <div class="exec-meta" id="execMeta">Generate a report from the <b>10-step journey</b> or from <b>Regression Apply</b>, then switch sources below.</div>
   </div>
 
   <div class="phead" style="margin-top:18px">
-    <div class="ey">Step journeys · Report</div>
+    <div class="ey" id="repEy">Step journeys · Report</div>
     <h2>Slide improvement showcase</h2>
-    <p>Board-ready view of predicted doctor dwell-time uplift across the audited sample — with branded downloads for leadership, medical and commercial teams.</p>
+    <p id="repSub">Board-ready view of predicted doctor dwell-time uplift — Journey and Regression share the same report schema.</p>
   </div>
 
+  <div class="rep-source-bar">
+    <div class="rep-source-tabs" role="tablist" aria-label="Report source">
+      <button type="button" class="rep-source-tab on" data-rep-src="journey" onclick="setReportSource('journey')">10-step journey</button>
+      <button type="button" class="rep-source-tab" data-rep-src="regression" onclick="setReportSource('regression')">Regression</button>
+      <button type="button" class="rep-source-tab" data-rep-src="compare" onclick="setReportSource('compare')" disabled>Compare</button>
+    </div>
+    <span class="rep-source-badge" id="repSourceBadge" data-src="journey">Source · 10-step journey</span>
+  </div>
+
+  <div class="rep-persist-bar" id="repPersistBar">
+    <div class="rep-persist-meta">
+      <span class="rep-persist-status" id="repPersistStatus" data-mode="pending">Checking API…</span>
+      <span class="rep-persist-id">Iteration <b id="repIterationId">—</b></span>
+      <span class="rep-link-status" id="repLinkStatus" data-state="idle">Linking needs both Journey and Regression reports</span>
+    </div>
+    <div class="rep-persist-actions">
+      <input type="text" id="repIterationLabel" class="rep-persist-input" placeholder="Optional label" maxlength="120" aria-label="Iteration label">
+      <input type="password" id="repApiKey" class="rep-persist-input" placeholder="API key (optional)" maxlength="128" aria-label="API key" autocomplete="off">
+      <button type="button" class="btn ghost" onclick="setApiKeyFromUi()" title="Store API key for authenticated report API">Key</button>
+      <button type="button" class="btn ghost" onclick="startNewIteration()">＋ New iteration</button>
+      <button type="button" class="btn ghost" onclick="linkActiveReportsToIteration(false)">🔗 Link reports</button>
+      <button type="button" class="btn" id="repSaveBtn" onclick="saveActiveReportIteration()" disabled>💾 Save to DB</button>
+      <button type="button" class="btn brand" onclick="openLoadIterationModal()">📂 Load iteration…</button>
+    </div>
+  </div>
+
+  <div class="card" id="repEmptyState">
+    <h3>No report loaded yet</h3>
+    <p class="desc">Finish the 10-step audit and click <b>Next output</b>, or on Run regression click <b>Apply recommended values</b> then <b>Open Report</b>. Load both, then use <b>Compare</b> to check whether Regression Apply matches the journey heal.</p>
+    <div class="samplebar" style="justify-content:flex-start;margin-top:8px">
+      <button type="button" class="btn ghost" onclick="go('load')">← Load Slides</button>
+      <button type="button" class="btn" onclick="go('regression')">Open Run regression</button>
+    </div>
+  </div>
+
+  <div id="repCompareBody" hidden>
+    <div class="rep-compare-banner" id="repCompareBanner">
+      <div class="rep-compare-equiv" id="repCompareEquiv"><span class="pill warn">Awaiting both reports</span></div>
+      <p class="desc" id="repCompareSummary">Generate Journey and Regression reports on the same sample to compare outputs.</p>
+    </div>
+    <div class="rep-compare-warn" id="repCompareWarn" hidden></div>
+
+    <div class="rep-compare-kpi-grid" id="repCompareKpis">
+      <div class="rep-compare-col">
+        <div class="ey">10-step journey</div>
+        <div class="exec-kpis exec-kpis-compact">
+          <div class="exec-kpi"><div class="lbl">Y before</div><div class="val" id="cmpJBefore">–</div></div>
+          <div class="exec-kpi accent"><div class="lbl">Y after</div><div class="val" id="cmpJAfter">–</div></div>
+          <div class="exec-kpi good"><div class="lbl">Uplift</div><div class="val" id="cmpJUplift">–</div></div>
+          <div class="exec-kpi"><div class="lbl">Pass</div><div class="val" id="cmpJPass">–</div></div>
+        </div>
+      </div>
+      <div class="rep-compare-col">
+        <div class="ey">Regression Apply</div>
+        <div class="exec-kpis exec-kpis-compact">
+          <div class="exec-kpi"><div class="lbl">Y before</div><div class="val" id="cmpRBefore">–</div></div>
+          <div class="exec-kpi accent"><div class="lbl">Y after</div><div class="val" id="cmpRAfter">–</div></div>
+          <div class="exec-kpi good"><div class="lbl">Uplift</div><div class="val" id="cmpRUplift">–</div></div>
+          <div class="exec-kpi"><div class="lbl">Pass</div><div class="val" id="cmpRPass">–</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card rep-tol-card" style="margin-top:14px">
+      <h3>Compare tolerances</h3>
+      <p class="desc">POC defaults are tight. Adjust and re-run MATCH/DIFF without rebuilding reports. Values persist in this browser.</p>
+      <div class="rep-tol-row">
+        <label>|ΔY after| ≤ <input type="number" id="tolYAfter" min="0" step="0.05" value="0.1"> s</label>
+        <label>|Δ uplift abs| ≤ <input type="number" id="tolUpliftAbs" min="0" step="0.05" value="0.1"> s</label>
+        <label>|Δ uplift %| ≤ <input type="number" id="tolUpliftPct" min="0" step="0.5" value="1"> %</label>
+        <button type="button" class="btn brand" onclick="applyCompareTolerancesFromUi()">Apply</button>
+        <button type="button" class="btn ghost" onclick="resetCompareTolerances()">Reset</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="rep-compare-head">
+        <div>
+          <h3>Per-brand MATCH / DIFF</h3>
+          <p class="desc">Brands match when Y after is within tolerance and the healed principle set is the same. Prove Regression Apply equals finishing the 10-step heal on this sample.</p>
+        </div>
+        <div class="rep-compare-export">
+          <button type="button" class="btn brand" onclick="downloadComparePdf()">⬇ Compare PDF</button>
+          <div class="exec-dllog" id="cmpDlLog">Exports equivalence badge, KPIs, tolerances, and brand MATCH/DIFF.</div>
+        </div>
+      </div>
+      <div style="overflow:auto;max-height:480px">
+        <table class="sumtable" id="repCompareTable">
+          <thead>
+            <tr>
+              <th>Brand</th>
+              <th>Y after · Journey</th>
+              <th>Y after · Regression</th>
+              <th>ΔY</th>
+              <th>Healed · J</th>
+              <th>Healed · R</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="rep-compare-tol" id="repCompareTol">Tolerances · |ΔY after| ≤ 0.1s · same healed indexes · |Δ avg uplift| ≤ 0.1s / 1%</div>
+    </div>
+  </div>
+
+  <div id="repBody" hidden>
   <div class="exec-kpis" id="execKpis">
     <div class="exec-kpi"><div class="lbl">Sample size</div><div class="val" id="kpiN">–</div><div class="sub">brands audited</div></div>
     <div class="exec-kpi"><div class="lbl">Avg dwell before</div><div class="val" id="repBefore">–</div><div class="sub">seconds (Y)</div></div>
@@ -529,7 +717,7 @@
     </div>
     <div class="card exec-dlcard">
       <h3>Download entire sample</h3>
-      <p class="desc">Export the executive pack with Dr. Reddy's / AestheticIQ branding to your local Downloads folder.</p>
+      <p class="desc">Export the <b>active</b> report source (Journey or Regression) with Dr. Reddy's / AestheticIQ branding.</p>
       <div class="exec-dlrow">
         <button type="button" class="btn brand" onclick="downloadExecPack('pptx')">⬇ PowerPoint (.pptx)</button>
         <button type="button" class="btn" onclick="downloadExecPack('docx')">⬇ Word (.docx)</button>
@@ -541,7 +729,7 @@
 
   <div class="card" style="margin-top:14px">
     <h3>Before → after slide improvement</h3>
-    <p class="desc">Visual comparison for each brand in the sample after all 10 recommended-action steps.</p>
+    <p class="desc" id="repGalleryDesc">Visual comparison for each brand in the active report.</p>
     <div class="exec-gallery" id="execGallery"></div>
   </div>
 
@@ -555,10 +743,12 @@
     <h3 id="repDetailTitle">Per-principle audit result</h3>
     <div style="overflow:auto"><table class="sumtable" id="repTable"><thead><tr><th>#</th><th>Principle</th><th>Measured</th><th>Target</th><th>Engine</th><th>Status</th><th>Updated to</th></tr></thead><tbody></tbody></table></div>
   </div>
+  </div><!-- /#repBody -->
 
   <div class="stepctrl">
     <button class="btn ghost" onclick="go('load')">← Back to Load Slides</button>
-    <button class="btn" onclick="go('load')">↻ Audit another sample</button>
+    <button class="btn" onclick="go('regression')">Run regression</button>
+    <button class="btn brand" onclick="go('load')">↻ Audit another sample</button>
   </div>
 
   <div class="foot">AestheticIQ · Self-Healing Visual Aesthetic Framework · Dr. Reddy's Laboratories (POC). All input data is simulated for demonstration.</div>
@@ -599,6 +789,37 @@
     <div class="stepctrl" style="margin-top:14px">
       <button type="button" class="btn ghost" onclick="closeScaleMapModal()">Close</button>
       <button type="button" class="btn brand" onclick="closeScaleMapModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="loadIterationModal" hidden onclick="if(event.target===this)closeLoadIterationModal()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loadIterationTitle" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <div class="ey">Phase C · Persistence</div>
+        <h3 id="loadIterationTitle">Load saved iteration</h3>
+      </div>
+      <button type="button" class="modal-close" onclick="closeLoadIterationModal()" aria-label="Close">×</button>
+    </div>
+    <p class="desc">Loads Journey and/or Regression payloads into the Report tabs. Prefer the API (Postgres/SQLite); offline drafts use browser localStorage.</p>
+    <div style="overflow:auto;max-height:420px">
+      <table class="sumtable" id="loadIterationTable">
+        <thead>
+          <tr>
+            <th>Iteration</th>
+            <th>Brands</th>
+            <th>Sources</th>
+            <th>Created</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="stepctrl" style="margin-top:14px">
+      <button type="button" class="btn ghost" onclick="closeLoadIterationModal()">Close</button>
+      <button type="button" class="btn" onclick="refreshIterationListSilent()">↻ Refresh</button>
     </div>
   </div>
 </div>
@@ -647,6 +868,10 @@
 <script src="js/05-engine.js"></script>
 <script src="js/06-cv.js"></script>
 <script src="js/07-pptx.js"></script>
+<script src="js/08-regression.js"></script>
+<script src="js/09-report.js"></script>
+<script src="js/10-persist.js"></script>
+<script src="js/11-harden.js"></script>
 <script>
   // Boot: preselect first principle so the Part-1 explorer shows content
   (function(){ var f=document.querySelector('.prin'); if(f) f.click(); })();

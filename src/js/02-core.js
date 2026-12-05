@@ -45,6 +45,12 @@ function go(id){
     // keep current eng if already running; otherwise prompt via scope helper without forcing restart
     if(!eng) ensureEngineFromScope(false);
   }
+  if(id==='regression' && typeof refreshRegressionView==='function'){
+    refreshRegressionView();
+  }
+  if(id==='report' && typeof refreshReportView==='function'){
+    refreshReportView();
+  }
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -123,10 +129,87 @@ function attain(p,v){
   return clamp((v - p.poor)/span,0,1);
 }
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+/** Active MLR from last “Run regression” — when set, portal Y uses these fitted βs. */
+let activeDwellModel = null;
+
+function defaultDwellModel(){
+  const w=P.map((_,i)=>10-i);
+  const W=w.reduce((a,b)=>a+b,0);
+  return {b0:7, b:w.map(wi=>23*wi/W), weights:w, W, source:'priority-weight'};
+}
+
+function predictDwellFromX(x, model){
+  const m=model||activeDwellModel||defaultDwellModel();
+  let y=m.b0;
+  for(let i=0;i<(m.b||[]).length;i++) y+=(m.b[i]||0)*(x[i]||0);
+  return +y.toFixed(1);
+}
+
 function dwellOf(vals){
+  const x=vals.map(o=>attain(o.p,o.v));
+  if(activeDwellModel) return predictDwellFromX(x, activeDwellModel);
+  // Fallback before any regression run: priority-weighted attainment model
   let s=0,w=0;
   vals.forEach((o,i)=>{const wt=(10-i); s+=attain(o.p,o.v)*wt; w+=wt;});
   return +(7 + 23*(s/w)).toFixed(1);
+}
+
+function clearActiveDwellModel(){
+  activeDwellModel=null;
+  if(typeof regModel!=='undefined') regModel=null;
+  if(typeof regSim!=='undefined') regSim=null;
+  if(typeof regApplied!=='undefined') regApplied=null;
+  if(typeof activeReports!=='undefined' && activeReports){
+    activeReports.journey=null;
+    activeReports.regression=null;
+  }
+  const applied=document.getElementById('regAppliedCard');
+  if(applied) applied.hidden=true;
+  const gal=document.getElementById('regGallery');
+  if(gal) gal.innerHTML='';
+}
+
+function recomputeQueueDwells(){
+  if(!queue||!queue.length) return;
+  queue.forEach(s=>{ s.dwell=dwellOf(s.vals); });
+}
+
+/** Same rule as 10-step heal: keep if already passing, else move to good anchor. */
+function rectifyPrincipleValue(p, v){
+  return passes(p, v) ? v : p.good;
+}
+
+function recommendedValsFromVals(vals){
+  return vals.map(o=>{
+    const keep=passes(o.p, o.v);
+    const raw=keep ? o.v : o.p.good;
+    return {p:o.p, raw, a:+attain(o.p, raw).toFixed(4), action:keep?'keep':'heal'};
+  });
+}
+
+function snapshotSlideState(s){
+  return {
+    id:s.id,
+    name:s.name,
+    mol:s.mol||'',
+    therapy:s.therapy||'',
+    hue:s.hue||'#1f2a44',
+    q:s.q,
+    imgURL:s.imgURL||null,
+    vals:s.vals.map(o=>({p:o.p, v:o.v})),
+    dwell:s.dwell
+  };
+}
+
+/** Apply full-sample rectification equivalent to healing every failing principle in the 10-step journey. */
+function rectifySlideInPlace(s, rec){
+  const plan=rec||recommendedValsFromVals(s.vals);
+  s.vals.forEach((o,i)=>{ o.v=plan[i].raw; });
+  const attainAvg=s.vals.reduce((sum,o)=>sum+attain(o.p,o.v),0)/s.vals.length;
+  s.q=Math.max(0.75, Math.min(0.98, attainAvg));
+  s.dwell=dwellOf(s.vals);
+  return plan;
 }
 
 /* ============================================================

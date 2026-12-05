@@ -327,10 +327,11 @@ function buildExecPdf(sum){
 function downloadExecPack(fmt){
   if(typeof execSummary!=='function'){ toast('Finish the audit first'); return; }
   const sum=execSummary();
-  if(!sum){ toast('No executive result yet — finish the audit and open Next output'); return; }
+  if(!sum){ toast('No executive result yet — open Journey or Regression report first'); return; }
   const log=document.getElementById('execDlLog');
   const stamp=new Date().toISOString().slice(0,10);
-  const base=`AestheticIQ_Executive_${sum.n}brands_${stamp}`;
+  const srcTag=sum.source==='regression'?'Regression':'Journey';
+  const base=`AestheticIQ_${srcTag}_${sum.n}brands_${stamp}`;
   try{
     if(fmt==='pptx'){
       if(log) log.textContent='Building branded PowerPoint…';
